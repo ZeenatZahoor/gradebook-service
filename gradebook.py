@@ -1,10 +1,9 @@
 # gradebook.py -- the department gradebook service
 # started by someone who left. it works. don't touch it.
-import json
-import os
-import sys
 import datetime
 import http.server
+import json
+import sys
 
 DATA = "gradebook.json"
 STATE = {}
