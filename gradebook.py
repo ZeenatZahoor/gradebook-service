@@ -6,45 +6,53 @@ import http.server
 import json
 import logging
 import sys
+from collections.abc import Callable
+from typing import Any
 
 from errors import ConflictError, NotFoundError, ValidationError
 from models import parse_assessment, parse_mark, parse_student
 
+logger = logging.getLogger(__name__)
+
 DATA = "gradebook.json"
-STATE = {}
+
+STATE: dict[str, Any] = {}
 
 
-def load():
+def load() -> None:
     global STATE
 
     try:
         with open(DATA, encoding="utf-8") as f:
             STATE = json.load(f)
     except FileNotFoundError:
-        STATE = {"students": {}, "assessments": {}, "marks": []}
+        STATE = {
+            "students": {},
+            "assessments": {},
+            "marks": [],
+        }
 
 
-def save():
+def save() -> None:
     with open(DATA, "w", encoding="utf-8") as f:
         json.dump(STATE, f)
 
 
-def pct(sid):
-    total = 0
-    got = 0
+def pct(sid: str) -> str:
+    total = 0.0
+    got = 0.0
 
     for mark in STATE["marks"]:
         if mark["student"] == sid:
             assessment = STATE["assessments"].get(mark["assessment"])
 
             if assessment:
-                got = (
-                    got
-                    + float(mark["score"])
+                got += (
+                    float(mark["score"])
                     * float(assessment["weight"])
                     / float(assessment["total"])
                 )
-                total = total + float(assessment["weight"])
+                total += float(assessment["weight"])
 
     if total == 0:
         return "0"
@@ -52,11 +60,16 @@ def pct(sid):
     return str(round(got, 2))
 
 
-class Handler(http.server.BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+def current_time() -> str:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return str(now)
 
-    def _send(self, code, obj):
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:
+        logger.info(format, *args)
+
+    def _send(self, code: int, obj: object) -> None:
         body = json.dumps(obj).encode()
 
         self.send_response(code)
@@ -65,7 +78,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _handle(self, action):
+    def _handle(
+        self,
+        action: Callable[[], tuple[int, object]],
+    ) -> None:
         try:
             status, body = action()
         except ValidationError as exc:
@@ -75,21 +91,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ConflictError as exc:
             self._send(409, {"error": str(exc)})
         except Exception:
-            logging.exception("unexpected error while handling request")
+            logger.exception("unexpected error while handling request")
             self._send(500, {"error": "internal error"})
         else:
             self._send(status, body)
 
-    def _read_payload(self):
+    def _read_payload(self) -> object:
         raw_length = self.headers.get("Content-Length", "0")
 
         try:
             length = int(raw_length)
         except ValueError:
-            raise ValidationError("Content-Length: must be a number") from None
+            raise ValidationError(
+                "Content-Length: must be a number"
+            ) from None
 
         if length < 0:
-            raise ValidationError("Content-Length: must not be negative")
+            raise ValidationError(
+                "Content-Length: must not be negative"
+            )
 
         raw = self.rfile.read(length)
 
@@ -98,7 +118,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (json.JSONDecodeError, UnicodeDecodeError):
             raise ValidationError("body: invalid JSON") from None
 
-    def _get(self):
+    def _get(self) -> tuple[int, object]:
         if self.path == "/students":
             return 200, list(STATE["students"].values())
 
@@ -120,7 +140,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return 200, list(STATE["assessments"].values())
 
         if self.path == "/report":
-            report = []
+            report: list[dict[str, object]] = []
 
             for sid in STATE["students"]:
                 report.append(
@@ -135,8 +155,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         raise NotFoundError("unknown route")
 
-    def _post(self):
-        if self.path not in {"/students", "/assessments", "/marks"}:
+    def _post(self) -> tuple[int, object]:
+        if self.path not in {
+            "/students",
+            "/assessments",
+            "/marks",
+        }:
             raise NotFoundError("unknown route")
 
         payload = self._read_payload()
@@ -145,38 +169,40 @@ class Handler(http.server.BaseHTTPRequestHandler):
             student = parse_student(payload)
 
             if student.id in STATE["students"]:
-                raise ConflictError("student id already exists")
+                raise ConflictError(
+                    "student id already exists"
+                )
 
-            record = {
+            student_record: dict[str, object] = {
                 "id": student.id,
                 "name": student.name,
-                "joined": str(datetime.datetime.now()),
+                "joined": current_time(),
             }
 
-            STATE["students"][student.id] = record
+            STATE["students"][student.id] = student_record
             save()
 
-            return 200, record
+            return 200, student_record
 
         if self.path == "/assessments":
             assessment = parse_assessment(payload)
 
             if assessment.id in STATE["assessments"]:
-                raise ConflictError("assessment id already exists")
+                raise ConflictError(
+                    "assessment id already exists"
+                )
 
-            # The parser validates the values first. Keeping the original
-            # numeric representation preserves the old response format.
-            record = {
+            assessment_record: dict[str, object] = {
                 "id": assessment.id,
                 "title": assessment.title,
-                "weight": payload["weight"],
-                "total": payload["total"],
+                "weight": assessment.weight,
+                "total": assessment.total,
             }
 
-            STATE["assessments"][assessment.id] = record
+            STATE["assessments"][assessment.id] = assessment_record
             save()
 
-            return 200, record
+            return 200, assessment_record
 
         mark = parse_mark(payload)
 
@@ -189,20 +215,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         assessment = STATE["assessments"][mark.assessment]
 
         if mark.score > float(assessment["total"]):
-            raise ValidationError("score: cannot be above total")
+            raise ValidationError(
+                "score: cannot be above total"
+            )
 
         STATE["marks"].append(
             {
                 "student": mark.student,
                 "assessment": mark.assessment,
-                "score": payload["score"],
-                "at": str(datetime.datetime.now()),
+                "score": mark.score,
+                "at": current_time(),
             }
         )
 
         save()
 
-        logging.info(
+        logger.info(
             "recorded mark for %s score %s",
             mark.student,
             mark.score,
@@ -210,14 +238,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         return 200, {"ok": True}
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         self._handle(self._get)
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         self._handle(self._post)
 
 
-def main(argv=sys.argv):
+def main(argv: list[str] | None = None) -> None:
+    if argv is None:
+        argv = sys.argv
+
     logging.basicConfig(level=logging.INFO)
 
     load()
@@ -225,11 +256,24 @@ def main(argv=sys.argv):
     port = 8000
 
     if len(argv) > 1:
-        port = int(argv[1])
+        try:
+            port = int(argv[1])
+        except ValueError:
+            raise SystemExit(
+                f"port must be a whole number: {argv[1]!r}"
+            ) from None
 
-    logging.info("gradebook on %s", port)
+    if not 1 <= port <= 65535:
+        raise SystemExit(
+            "port must be a whole number from 1 to 65535"
+        )
 
-    http.server.HTTPServer(("", port), Handler).serve_forever()
+    logger.info("gradebook on %s", port)
+
+    http.server.HTTPServer(
+        ("", port),
+        Handler,
+    ).serve_forever()
 
 
 if __name__ == "__main__":
