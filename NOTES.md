@@ -97,3 +97,34 @@ Bare except statements found:
 - gradebook.py line 18
 - gradebook.py line 27
 - gradebook.py line 83
+
+# Lab 04 - Task 8 Notes
+
+## Proving the tests can fail
+
+With the `/` in `pct()` changed to `*` for a moment, `python -m pytest` ended with:
+
+    3 failed, 25 passed in 0.15s
+
+The three failing tests were the pct() cases A1-15, A1-20 and A1-15-and-A2-40,
+which is exactly where the division matters. After undoing the change every
+test passed again.
+
+## Which test uses which double
+
+- Stub: `frozen_clock` in tests/test_add_mark.py, a clock that always returns
+  "2026-10-12 09:00:00", so the stored time can be checked exactly.
+- Fake: the `state` fixture from tests/conftest.py, a plain dict that stands in
+  for the real gradebook in tests/test_add_mark.py; and the real file inside
+  tmp_path in tests/test_storage.py.
+- Mock: `Mock()` in place of `save` in tests/test_add_mark.py; the tests check
+  that it was called exactly once for a good mark and never for a bad one.
+
+## Why pct() and the file were not mocked
+
+- pct() is plain logic with no call that leaves the program, so the test simply
+  gives it a small gradebook and checks the string it returns. Mocking it would
+  only test the mock.
+- In Task 5 tmp_path gives a real, empty folder for each test, so load() and
+  save() are tested against a real file. That proves the real file handling
+  works; a mocked file would not.
