@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from errors import ConflictError, NotFoundError, ValidationError
-from models import parse_assessment, parse_mark, parse_student
+from models import Mark, parse_assessment, parse_mark, parse_student
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +60,42 @@ def pct(sid: str) -> str:
     return str(round(got, 2))
 
 
-def current_time() -> str:
-    now = datetime.datetime.now(datetime.timezone.utc)
-    return str(now)
+def now() -> str:
+    return str(datetime.datetime.now(datetime.timezone.utc))
+
+
+def add_mark(
+    state: dict[str, Any],
+    mark: Mark,
+    now: Callable[[], str],
+    save: Callable[[], None],
+) -> None:
+    """Check a mark against the gradebook, then store it and save.
+
+    The clock and the save function are passed in, so a test can give
+    its own: a stub clock, and a mock in place of the real file write.
+    """
+    if mark.student not in state["students"]:
+        raise NotFoundError("student not found")
+
+    if mark.assessment not in state["assessments"]:
+        raise NotFoundError("assessment not found")
+
+    assessment = state["assessments"][mark.assessment]
+
+    if mark.score > float(assessment["total"]):
+        raise ValidationError("score: cannot be above total")
+
+    state["marks"].append(
+        {
+            "student": mark.student,
+            "assessment": mark.assessment,
+            "score": mark.score,
+            "at": now(),
+        }
+    )
+
+    save()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -176,7 +209,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             student_record: dict[str, object] = {
                 "id": student.id,
                 "name": student.name,
-                "joined": current_time(),
+                "joined": now(),
             }
 
             STATE["students"][student.id] = student_record
@@ -206,29 +239,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         mark = parse_mark(payload)
 
-        if mark.student not in STATE["students"]:
-            raise NotFoundError("student not found")
-
-        if mark.assessment not in STATE["assessments"]:
-            raise NotFoundError("assessment not found")
-
-        assessment = STATE["assessments"][mark.assessment]
-
-        if mark.score > float(assessment["total"]):
-            raise ValidationError(
-                "score: cannot be above total"
-            )
-
-        STATE["marks"].append(
-            {
-                "student": mark.student,
-                "assessment": mark.assessment,
-                "score": mark.score,
-                "at": current_time(),
-            }
-        )
-
-        save()
+        add_mark(STATE, mark, now, save)
 
         logger.info(
             "recorded mark for %s score %s",
