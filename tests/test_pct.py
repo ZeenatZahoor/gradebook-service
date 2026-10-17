@@ -2,25 +2,32 @@
 
 from typing import Any
 
+import pytest
+
 import gradebook
 
 
-def test_student_with_no_marks_gives_zero(loaded: dict[str, Any]) -> None:
-    result = gradebook.pct("S1")
-
-    assert result == "0"
-
-
-def test_one_mark_of_fifteen_on_a_quiz_out_of_twenty_gives_seven_point_five(
-    loaded: dict[str, Any],
+@pytest.mark.parametrize(
+    ("scores", "expected"),
+    [
+        pytest.param({}, "0", id="no-marks"),
+        pytest.param({"A1": 15}, "7.5", id="A1-15"),
+        pytest.param({"A1": 20}, "10.0", id="A1-20"),
+        pytest.param({"A1": 0}, "0.0", id="A1-0"),
+        pytest.param({"A1": 15, "A2": 40}, "31.5", id="A1-15-and-A2-40"),
+    ],
+)
+def test_pct_is_the_weighted_percentage_of_the_marks(
+    loaded: dict[str, Any], scores: dict[str, int], expected: str
 ) -> None:
-    loaded["marks"].append(
-        {"student": "S1", "assessment": "A1", "score": 15, "at": "2026-10-12 09:00:00"}
-    )
+    for assessment, score in scores.items():
+        loaded["marks"].append(
+            {"student": "S1", "assessment": assessment, "score": score, "at": "2026-10-12 09:00:00"}
+        )
 
     result = gradebook.pct("S1")
 
-    assert result == "7.5"
+    assert result == expected
 
 
 def test_mark_for_an_assessment_that_does_not_exist_is_ignored(

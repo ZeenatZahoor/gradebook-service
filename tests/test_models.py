@@ -4,24 +4,32 @@ from errors import ValidationError
 from models import parse_assessment, parse_mark, parse_number, parse_student
 
 
-def test_numeric_string_is_accepted() -> None:
-    result = parse_number("10", "score")
-    assert result == 10.0
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        pytest.param("15", 15.0, id="numeric-string"),
+        pytest.param(15, 15.0, id="int"),
+        pytest.param("2.5", 2.5, id="decimal-string"),
+    ],
+)
+def test_good_number_is_accepted(raw: object, expected: float) -> None:
+    assert parse_number(raw, "score") == expected
 
 
-def test_text_is_rejected_as_number() -> None:
+@pytest.mark.parametrize(
+    "raw",
+    [
+        pytest.param("abc", id="text"),
+        pytest.param(True, id="bool"),
+        pytest.param(None, id="none"),
+        pytest.param([], id="list"),
+        pytest.param("nan", id="nan"),
+        pytest.param("inf", id="inf"),
+    ],
+)
+def test_bad_number_is_rejected(raw: object) -> None:
     with pytest.raises(ValidationError):
-        parse_number("abc", "score")
-
-
-def test_bool_is_rejected_as_number() -> None:
-    with pytest.raises(ValidationError):
-        parse_number(True, "score")
-
-
-def test_nan_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        parse_number(float("nan"), "score")
+        parse_number(raw, "score")
 
 
 def test_zero_total_is_rejected() -> None:
