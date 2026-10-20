@@ -3,7 +3,8 @@
 from typing import Any
 from unittest.mock import Mock, patch
 
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 import gradebook
 from gradebook import add_mark
