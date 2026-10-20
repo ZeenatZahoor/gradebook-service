@@ -15,3 +15,7 @@ def test_sixty_plus_fifty_is_rejected_and_the_message_names_the_limit() -> None:
         ensure_weight_fits([60], 50)
 
     assert "100" in str(exc.value)
+
+
+def test_sixty_plus_forty_fits_because_exactly_100_is_allowed() -> None:
+    ensure_weight_fits([60], 40)
