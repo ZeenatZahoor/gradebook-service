@@ -10,7 +10,8 @@ from collections.abc import Callable
 from typing import Any
 
 from errors import ConflictError, NotFoundError, ValidationError
-from models import Mark, parse_assessment, parse_mark, parse_student
+from models import Assessment, Mark, parse_assessment, parse_mark, parse_student
+from rules import ensure_weight_fits
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,32 @@ def pct(sid: str) -> str:
 
 def now() -> str:
     return str(datetime.datetime.now(datetime.timezone.utc))
+
+
+def add_assessment(
+    state: dict[str, Any],
+    assessment: Assessment,
+    save: Callable[[], None],
+) -> None:
+    """Check an assessment against the gradebook, then store it and save.
+
+    All checks run before anything changes: a rejected assessment is not
+    stored and save() is never called.
+    """
+    if assessment.id in state["assessments"]:
+        raise ConflictError("assessment id already exists")
+
+    existing_weights = [float(a["weight"]) for a in state["assessments"].values()]
+    ensure_weight_fits(existing_weights, assessment.weight)
+
+    state["assessments"][assessment.id] = {
+        "id": assessment.id,
+        "title": assessment.title,
+        "weight": assessment.weight,
+        "total": assessment.total,
+    }
+
+    save()
 
 
 def add_mark(
@@ -220,22 +247,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/assessments":
             assessment = parse_assessment(payload)
 
-            if assessment.id in STATE["assessments"]:
-                raise ConflictError(
-                    "assessment id already exists"
-                )
+            add_assessment(STATE, assessment, save)
 
-            assessment_record: dict[str, object] = {
-                "id": assessment.id,
-                "title": assessment.title,
-                "weight": assessment.weight,
-                "total": assessment.total,
-            }
-
-            STATE["assessments"][assessment.id] = assessment_record
-            save()
-
-            return 200, assessment_record
+            return 200, STATE["assessments"][assessment.id]
 
         mark = parse_mark(payload)
 
