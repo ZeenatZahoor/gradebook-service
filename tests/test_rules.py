@@ -19,3 +19,7 @@ def test_sixty_plus_fifty_is_rejected_and_the_message_names_the_limit() -> None:
 
 def test_sixty_plus_forty_fits_because_exactly_100_is_allowed() -> None:
     ensure_weight_fits([60], 40)
+
+
+def test_weights_that_add_up_to_100_on_paper_fit() -> None:
+    ensure_weight_fits([9.3, 27.3, 33.7], 29.7)
