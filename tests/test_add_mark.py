@@ -54,3 +54,10 @@ def test_rejected_mark_changes_nothing(
 
     assert state["marks"] == []
     save.assert_not_called()
+
+def test_second_mark_for_the_same_assessment_replaces_the_first(state: dict[str, Any]) -> None:
+    add_mark(state, Mark("S1", "A1", 5.0), frozen_clock, Mock())
+    add_mark(state, Mark("S1", "A1", 18.0), frozen_clock, Mock())
+
+    assert len(state["marks"]) == 1
+    assert state["marks"][0]["score"] == 18.0

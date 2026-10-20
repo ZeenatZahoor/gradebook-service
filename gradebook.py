@@ -113,6 +113,13 @@ def add_mark(
     if mark.score > float(assessment["total"]):
         raise ValidationError("score: cannot be above total")
 
+    # A student has one mark per assessment: a new mark replaces the old one.
+    state["marks"][:] = [
+        m
+        for m in state["marks"]
+        if not (m["student"] == mark.student and m["assessment"] == mark.assessment)
+    ]
+
     state["marks"].append(
         {
             "student": mark.student,
