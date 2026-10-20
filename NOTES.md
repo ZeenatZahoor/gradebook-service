@@ -138,7 +138,7 @@ test passed again.
 
 ## Task 2 - ensure_weight_fits built with TDD
 
-- Cycle 1 ([], 50) failed first with: `ERROR tests/test_rules.py`
+- Cycle 1 ([], 50) failed first with: `ERROR tests/test_rules.py - ModuleNotFoundError: No module named 'rules'` (the right reason: the module did not exist yet)
 - Cycle 2 ([60], 50) failed first with: `FAILED tests/test_rules.py::test_sixty_plus_fifty_is_rejected_and_the_message_names_the_limit - Failed: DID NOT RAISE ValidationError`
-- Cycle 3 ([60], 40): the test passed at once ((no summary line)); the sum check from cycle 2 already allows exactly 100, so this cycle only pins the rule down.
+- Cycle 3 ([60], 40): the test passed at once (3 passed, it never went red); the sum check from cycle 2 already allows exactly 100, so this cycle only pins the rule down.
 - Cycle 4 ([9.3, 27.3, 33.7], 29.7) failed first with: `FAILED tests/test_rules.py::test_weights_that_add_up_to_100_on_paper_fit - errors.ValidationError: weight: total would be 100.00000000000001, which is more than 100` - Python adds the floats to 100.00000000000001, so a tolerance of 1e-9 was added.
