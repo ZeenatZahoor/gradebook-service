@@ -128,3 +128,10 @@ test passed again.
 - In Task 5 tmp_path gives a real, empty folder for each test, so load() and
   save() are tested against a real file. That proves the real file handling
   works; a mocked file would not.
+
+# Lab 05 Notes
+
+## Task 1 - first coverage run
+
+- Total coverage: 51% (branch coverage on, tests/ and .venv/ omitted).
+- File with the lowest coverage: gradebook.py (36%).
