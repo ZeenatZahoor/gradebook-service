@@ -157,3 +157,15 @@ test passed again.
 - With `>` changed to `>=` in the score check of add_mark, pytest ended with `1 failed, 44 passed in 0.57s`. The boundary test that caught it:
   - `FAILED tests/test_boundaries.py::test_score_on_the_edge_of_a_total_of_20_is_accepted[score-20] - errors.ValidationError: score: cannot be above total`
 - The change was undone with git restore; all tests pass again.
+
+## Task 7 - hypothesis finds a defect in pct()
+
+- The property "the percentage of a student with one assessment of weight 10 never exceeds 10" failed. Shrunk counterexample:
+
+```
+Failing test case: test_percentage_never_exceeds_the_weight_of_the_only_assessment(
+scores=[1, 20],
+)
+```
+
+- The defect: every mark is counted, so two marks for the same student and assessment both add to the total. pct() adds score * weight / total for each mark without dividing by the weight sum, so a second mark pushes the percentage above the assessment's weight. The rule is that a new mark must replace the old one; the test is marked xfail(strict=True) until Task 8 fixes it.
