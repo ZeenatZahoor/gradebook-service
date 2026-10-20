@@ -169,3 +169,9 @@ scores=[1, 20],
 ```
 
 - The defect: every mark is counted, so two marks for the same student and assessment both add to the total. pct() adds score * weight / total for each mark without dividing by the weight sum, so a second mark pushes the percentage above the assessment's weight. The rule is that a new mark must replace the old one; the test is marked xfail(strict=True) until Task 8 fixes it.
+
+## Task 8 - defect fixed, final checks
+
+- The new add_mark test (scores 5 then 18 leave exactly one mark with score 18) failed first with two marks stored, then passed once add_mark removes the old mark before appending.
+- The xfail marker was removed from the property test and it passes.
+- Final coverage: 56%. pytest, ruff check ., mypy gradebook.py and mypy --strict errors.py models.py rules.py are all clean.
