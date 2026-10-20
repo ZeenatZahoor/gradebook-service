@@ -142,3 +142,12 @@ test passed again.
 - Cycle 2 ([60], 50) failed first with: `FAILED tests/test_rules.py::test_sixty_plus_fifty_is_rejected_and_the_message_names_the_limit - Failed: DID NOT RAISE ValidationError`
 - Cycle 3 ([60], 40): the test passed at once (3 passed, it never went red); the sum check from cycle 2 already allows exactly 100, so this cycle only pins the rule down.
 - Cycle 4 ([9.3, 27.3, 33.7], 29.7) failed first with: `FAILED tests/test_rules.py::test_weights_that_add_up_to_100_on_paper_fit - errors.ValidationError: weight: total would be 100.00000000000001, which is more than 100` - Python adds the floats to 100.00000000000001, so a tolerance of 1e-9 was added.
+
+## Task 5 - coverage is not quality
+
+- Total coverage after Task 4: 55%.
+- The weak test alone covered 23% of gradebook.py, including almost every line of pct(), although it asserts nothing.
+- With the `/` in pct() changed to `*`, the weak test still passed (1 passed in 0.46s) while the whole suite failed (3 failed, 33 passed in 0.61s).
+- What coverage told me: which lines of gradebook.py ran during the tests, and that main() and the HTTP handler methods run under no test at all.
+- What it could not tell me: whether any test checked the result; a test with no assert gives the same green lines as a real test, so a wrong pct() went unnoticed.
+- A function in gradebook.py with no test at all: main().
