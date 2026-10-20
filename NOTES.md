@@ -151,3 +151,9 @@ test passed again.
 - What coverage told me: which lines of gradebook.py ran during the tests, and that main() and the HTTP handler methods run under no test at all.
 - What it could not tell me: whether any test checked the result; a test with no assert gives the same green lines as a real test, so a wrong pct() went unnoticed.
 - A function in gradebook.py with no test at all: main().
+
+## Task 6 - boundary tests
+
+- With `>` changed to `>=` in the score check of add_mark, pytest ended with `1 failed, 44 passed in 0.57s`. The boundary test that caught it:
+  - `FAILED tests/test_boundaries.py::test_score_on_the_edge_of_a_total_of_20_is_accepted[score-20] - errors.ValidationError: score: cannot be above total`
+- The change was undone with git restore; all tests pass again.
