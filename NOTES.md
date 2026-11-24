@@ -175,3 +175,11 @@ scores=[1, 20],
 - The new add_mark test (scores 5 then 18 leave exactly one mark with score 18) failed first with two marks stored, then passed once add_mark removes the old mark before appending.
 - The xfail marker was removed from the property test and it passes.
 - Final coverage: 56%. pytest, ruff check ., mypy gradebook.py and mypy --strict errors.py models.py rules.py are all clean.
+
+# Lab 06 Notes - bug hunt
+
+| Bug | Cause | Fix | Test |
+|-----|-------|-----|------|
+| A - `/students/S1/` says not found | | | |
+| B - assessment "already exists" after a failed save | | | |
+| C - a wrong file gives 500 instead of 400 | | | |
