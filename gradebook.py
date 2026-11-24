@@ -105,6 +105,7 @@ def add_mark(
     The clock and the save function are passed in, so a test can give
     its own: a stub clock, and a mock in place of the real file write.
     """
+    # All checks come first, so a rejected mark leaves no trace.
     if mark.student not in state["students"]:
         raise NotFoundError("student not found")
 
