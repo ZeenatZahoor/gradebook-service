@@ -186,5 +186,7 @@ scores=[1, 20],
 
 Notes on the three bugs:
 
-- Bug A: `git bisect good HEAD~6` could not be used, because `python check_trailing_slash.py` also exits with 1 at `HEAD~6`: in my project the line was already `removeprefix` since Lab 3, so the six Task 2 commits did not break it. I checked older commits by hand, found that `c3d6c87` (start of Lab 3) exits with 0, and bisected between `c3d6c87` (good) and `bug-hunt` (bad). Git tested 5 of the 19 commits in between and named `081e769`.
+- Bug A: `git bisect good HEAD~6` could not be used, because `python check_trailing_slash.py` also exits with 1 at `HEAD~6`: in my project the line was already `removeprefix` since Lab 3, so the six Task 2 commits did not break it. I checked older commits by hand, found that `c3d6c87` (start of Lab 3) exits with 0, and bisected between `c3d6c87` (good) and `bug-hunt` (bad). Git tested 5 of the 37 commits in between and named `081e769`.
+- The helper script is kept in `tools/check_trailing_slash.py`. After the move ruff reported its imports as unsorted (I001), so they are now one per line, and the script adds the project folder to `sys.path` so that `python tools/check_trailing_slash.py` still finds `gradebook`.
+- Final checks on `bug-hunt`: 52 tests pass; `ruff check .`, `mypy gradebook.py` and `mypy --strict errors.py models.py rules.py` report nothing.
 - Bug C: my service already answered 400 for `bad.bin`, because the Lab 3 `_read_payload` named `UnicodeDecodeError` next to `json.JSONDecodeError`. To see the bug and to prove that the new test can fail, I removed `UnicodeDecodeError` from the `except` for a moment: curl then gave 500, the server window showed the traceback above and the test failed with `assert 500 == 400`. The final code catches `ValueError`.
