@@ -40,6 +40,7 @@ def save() -> None:
 
 
 def pct(sid: str) -> str:
+    """Return the weighted percentage a student has earned so far, as a string."""
     total = 0.0
     got = 0.0
 
