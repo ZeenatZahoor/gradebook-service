@@ -16,6 +16,7 @@ from rules import ensure_weight_fits
 logger = logging.getLogger(__name__)
 
 DATA = "gradebook.json"
+DEFAULT_PORT = 8000
 
 STATE: dict[str, Any] = {}
 
@@ -287,7 +288,7 @@ def main(argv: list[str] | None = None) -> None:
 
     load()
 
-    port = 8000
+    port = DEFAULT_PORT
 
     if len(argv) > 1:
         try:
