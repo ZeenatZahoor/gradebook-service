@@ -76,7 +76,8 @@ def add_assessment(
     """Check an assessment against the gradebook, then store it and save.
 
     All checks run before anything changes: a rejected assessment is not
-    stored and save() is never called.
+    stored and save() is never called. If save() itself fails, the new
+    assessment is removed again and the error is raised unchanged.
     """
     if assessment.id in state["assessments"]:
         raise ConflictError("assessment id already exists")
@@ -91,7 +92,15 @@ def add_assessment(
         "total": assessment.total,
     }
 
-    save()
+    try:
+        save()
+    except OSError:
+        # The file was not written, so the gradebook in memory must not change either.
+        del state["assessments"][assessment.id]
+        logger.warning(
+            "could not save assessment %s; change rolled back", assessment.id
+        )
+        raise
 
 
 def add_mark(

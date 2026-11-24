@@ -42,3 +42,14 @@ def test_assessment_with_an_existing_id_is_a_conflict(state: dict[str, Any]) -> 
 
     assert state["assessments"]["A1"]["title"] == "Quiz 1"
     save.assert_not_called()
+
+
+def failing_save() -> None:
+    raise OSError("disk full")
+
+
+def test_failed_save_leaves_no_trace(state: dict[str, Any]) -> None:
+    with pytest.raises(OSError):
+        add_assessment(state, Assessment("A3", "Final", 10.0, 50.0), failing_save)
+
+    assert "A3" not in state["assessments"]
