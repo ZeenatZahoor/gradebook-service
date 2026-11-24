@@ -178,10 +178,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "Content-Length: must not be negative"
             )
 
-        raw = self.rfile.read(length)
+        body = self.rfile.read(length)
 
         try:
-            return json.loads(raw)
+            return json.loads(body)
         except (json.JSONDecodeError, UnicodeDecodeError):
             raise ValidationError("body: invalid JSON") from None
 
