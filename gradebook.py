@@ -194,7 +194,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return 200, list(STATE["students"].values())
 
         if self.path.startswith("/students/"):
-            sid = self.path.removeprefix("/students/")
+            # The id is the path without a query string or a trailing slash.
+            sid = self.path.partition("?")[0].removeprefix("/students/").removesuffix("/")
 
             if not sid or "/" in sid:
                 raise NotFoundError("unknown route")

@@ -180,6 +180,6 @@ scores=[1, 20],
 
 | Bug | Cause | Fix | Test |
 |-----|-------|-----|------|
-| A - `/students/S1/` says not found | | | |
+| A - `/students/S1/` says not found | First bad commit (git bisect): `081e769` "Add centralized error handling to gradebook service". It began to take the id with `self.path.removeprefix("/students/")`, so the id became `S1/` or `S1?format=json` and no student has that id. | In `_get` the id is now `self.path.partition("?")[0].removeprefix("/students/").removesuffix("/")`: the query string and one trailing slash are ignored. | `tests/test_http.py::test_student_is_found_with_a_trailing_slash_or_a_query_string` (plain, trailing-slash, query-string) |
 | B - assessment "already exists" after a failed save | | | |
 | C - a wrong file gives 500 instead of 400 | | | |
