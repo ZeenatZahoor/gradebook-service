@@ -43,14 +43,14 @@ def save() -> None:
 def pct(sid: str) -> str:
     """Return the weighted percentage a student has earned so far, as a string."""
     total = 0.0
-    got = 0.0
+    earned = 0.0
 
     for mark in STATE["marks"]:
         if mark["student"] == sid:
             assessment = STATE["assessments"].get(mark["assessment"])
 
             if assessment:
-                got += (
+                earned += (
                     float(mark["score"])
                     * float(assessment["weight"])
                     / float(assessment["total"])
@@ -60,7 +60,7 @@ def pct(sid: str) -> str:
     if total == 0:
         return "0"
 
-    return str(round(got, 2))
+    return str(round(earned, 2))
 
 
 def now() -> str:
