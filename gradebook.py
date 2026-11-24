@@ -63,6 +63,7 @@ def pct(sid: str) -> str:
 
 
 def now() -> str:
+    """Return the current UTC time as a string."""
     return str(datetime.datetime.now(datetime.timezone.utc))
 
 
