@@ -195,7 +195,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         try:
             return json.loads(body)
-        except (json.JSONDecodeError, UnicodeDecodeError):
+        except ValueError:
+            # json.JSONDecodeError and UnicodeDecodeError are both kinds of ValueError.
             raise ValidationError("body: invalid JSON") from None
 
     def _get(self) -> tuple[int, object]:
