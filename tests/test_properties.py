@@ -27,4 +27,4 @@ def test_percentage_never_exceeds_the_weight_of_the_only_assessment(scores: list
         add_mark(state, Mark("S1", "A1", float(score)), lambda: "2026-10-12 09:00:00", Mock())
 
     with patch.object(gradebook, "STATE", state):
-        assert float(gradebook.pct("S1")) <= 10
+        assert float(gradebook.pct(state, "S1")) <= 10

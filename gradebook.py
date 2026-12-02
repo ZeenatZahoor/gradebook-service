@@ -40,14 +40,17 @@ def save() -> None:
         json.dump(STATE, f)
 
 
-def pct(sid: str) -> str:
-    """Return the weighted percentage a student has earned so far, as a string."""
+def pct(state: dict[str, Any], sid: str) -> str:
+    """Return the weighted percentage a student has earned so far, as a string.
+
+    The gradebook is passed in, so the result depends only on the arguments.
+    """
     total = 0.0
     earned = 0.0
 
-    for mark in STATE["marks"]:
+    for mark in state["marks"]:
         if mark["student"] == sid:
-            assessment = STATE["assessments"].get(mark["assessment"])
+            assessment = state["assessments"].get(mark["assessment"])
 
             if assessment:
                 earned += (
@@ -214,7 +217,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise NotFoundError("student not found")
 
             student = dict(STATE["students"][sid])
-            student["percentage"] = pct(sid)
+            student["percentage"] = pct(STATE, sid)
 
             return 200, student
 
@@ -229,7 +232,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     {
                         "id": sid,
                         "name": STATE["students"][sid]["name"],
-                        "pct": pct(sid),
+                        "pct": pct(STATE, sid),
                     }
                 )
 

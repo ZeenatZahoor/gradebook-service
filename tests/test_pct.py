@@ -18,25 +18,35 @@ import gradebook
     ],
 )
 def test_pct_is_the_weighted_percentage_of_the_marks(
-    loaded: dict[str, Any], scores: dict[str, int], expected: str
+    state: dict[str, Any], scores: dict[str, int], expected: str
 ) -> None:
     for assessment, score in scores.items():
-        loaded["marks"].append(
+        state["marks"].append(
             {"student": "S1", "assessment": assessment, "score": score, "at": "2026-10-12 09:00:00"}
         )
 
-    result = gradebook.pct("S1")
+    result = gradebook.pct(state, "S1")
 
     assert result == expected
 
 
 def test_mark_for_an_assessment_that_does_not_exist_is_ignored(
-    loaded: dict[str, Any],
+    state: dict[str, Any],
 ) -> None:
-    loaded["marks"].append(
+    state["marks"].append(
         {"student": "S1", "assessment": "NOPE", "score": 15, "at": "2026-10-12 09:00:00"}
     )
 
-    result = gradebook.pct("S1")
+    result = gradebook.pct(state, "S1")
 
     assert result == "0"
+
+
+def test_pct_reads_marks_from_the_state_it_is_given(state: dict[str, Any]) -> None:
+    state["marks"].append(
+        {"student": "S1", "assessment": "A1", "score": 15, "at": "2026-10-12 09:00:00"}
+    )
+
+    result = gradebook.pct(state, "S1")
+
+    assert result == "7.5"
