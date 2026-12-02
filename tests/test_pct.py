@@ -50,3 +50,27 @@ def test_pct_reads_marks_from_the_state_it_is_given(state: dict[str, Any]) -> No
     result = gradebook.pct(state, "S1")
 
     assert result == "7.5"
+
+
+def gradebook_with_one_mark(score: float) -> dict[str, Any]:
+    """A separate gradebook each time: student S1, assessment A1 and one mark."""
+    return {
+        "students": {"S1": {"id": "S1", "name": "Ayesha", "joined": "2026-10-12 09:00:00"}},
+        "assessments": {"A1": {"id": "A1", "title": "Quiz 1", "weight": 10.0, "total": 20.0}},
+        "marks": [
+            {"student": "S1", "assessment": "A1", "score": score, "at": "2026-10-12 09:00:00"}
+        ],
+    }
+
+
+def test_two_states_with_the_same_student_id_give_independent_results() -> None:
+    first_state = gradebook_with_one_mark(15.0)
+    second_state = gradebook_with_one_mark(20.0)
+
+    assert gradebook.pct(first_state, "S1") == "7.5"
+    assert gradebook.pct(second_state, "S1") == "10.0"
+
+    # Asking about one gradebook changes neither it nor the other one.
+    assert gradebook.pct(first_state, "S1") == "7.5"
+    assert first_state == gradebook_with_one_mark(15.0)
+    assert second_state == gradebook_with_one_mark(20.0)
