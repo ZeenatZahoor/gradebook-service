@@ -190,3 +190,43 @@ Notes on the three bugs:
 - The helper script is kept in `tools/check_trailing_slash.py`. After the move ruff reported its imports as unsorted (I001), so they are now one per line, and the script adds the project folder to `sys.path` so that `python tools/check_trailing_slash.py` still finds `gradebook`.
 - Final checks on `bug-hunt`: 52 tests pass; `ruff check .`, `mypy gradebook.py` and `mypy --strict errors.py models.py rules.py` report nothing.
 - Bug C: my service already answered 400 for `bad.bin`, because the Lab 3 `_read_payload` named `UnicodeDecodeError` next to `json.JSONDecodeError`. To see the bug and to prove that the new test can fail, I removed `UnicodeDecodeError` from the `except` for a moment: curl then gave 500, the server window showed the traceback above and the test failed with `assert 500 == 400`. The final code catches `ValueError`.
+
+# Lab 08 Notes - legacy seams
+
+Lab 07 (`report.py`) is outside today's task: this lab only touches `pct()` in `gradebook.py` and its tests.
+
+## Task 2 - observed response of GET /report
+
+With S2 (Bilal) inserted before S1 (Ayesha), assessment A1 (weight 10, total 20) and one S2 mark of 15, the service answers status 200 with:
+
+```
+[{"id": "S2", "name": "Bilal", "pct": "7.5"}, {"id": "S1", "name": "Ayesha", "pct": "0"}]
+```
+
+The rows are in insertion order (S2 before S1, not sorted by id), `pct` is a string, and a student with no marks gets `"0"`.
+
+## Task 3 - who calls pct()
+
+`rg -n "pct\(" gradebook.py tests` gives:
+
+```
+gradebook.py:43:def pct(sid: str) -> str:
+gradebook.py:217:            student["percentage"] = pct(sid)
+gradebook.py:232:                        "pct": pct(sid),
+tests\test_pct.py:1:"""Tests for pct(), the percentage calculation."""
+tests\test_pct.py:28:    result = gradebook.pct("S1")
+tests\test_pct.py:40:    result = gradebook.pct("S1")
+tests\test_properties.py:30:        assert float(gradebook.pct("S1")) <= 10
+```
+
+Line 43 is the definition and tests\test_pct.py:1 is only a docstring; the other five lines are callers.
+
+| Caller | Hidden dependency | Change needed |
+|--------|-------------------|---------------|
+| `gradebook.py:217` - `Handler._get`, route `GET /students/<id>` | `pct(sid)` reads the module-level `STATE` | call `pct(STATE, sid)` |
+| `gradebook.py:232` - `Handler._get`, route `GET /report` | `pct(sid)` reads the module-level `STATE` once per student | call `pct(STATE, sid)` |
+| `tests/test_pct.py:28` - `test_pct_is_the_weighted_percentage_of_the_marks` | needs the `loaded` fixture, which monkeypatches `gradebook.STATE` | use the plain `state` fixture and call `pct(state, "S1")` |
+| `tests/test_pct.py:40` - `test_mark_for_an_assessment_that_does_not_exist_is_ignored` | needs the `loaded` fixture, which monkeypatches `gradebook.STATE` | use the plain `state` fixture and call `pct(state, "S1")` |
+| `tests/test_properties.py:30` - `test_percentage_never_exceeds_the_weight_of_the_only_assessment` | wraps the call in `patch.object(gradebook, "STATE", state)` | call `pct(state, "S1")` and remove `patch.object` |
+
+The HTTP tests in `tests/test_http.py` reach `pct()` only through the two routes, so they need no change.
