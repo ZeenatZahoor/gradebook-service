@@ -2,6 +2,7 @@
 
 import http.client
 import http.server
+import json
 import threading
 from collections.abc import Iterator
 from typing import Any
@@ -46,3 +47,27 @@ def test_body_that_is_not_utf8_is_a_bad_request(port: int) -> None:
     status, _ = send(port, "POST", "/students", b"\x80\x81\x82")
 
     assert status == 400
+
+
+def test_report_lists_students_and_percentages_in_insertion_order(
+    port: int, state: dict[str, Any]
+) -> None:
+    # S2 is inserted before S1 on purpose: the report must keep insertion order, not sort by id.
+    state["students"] = {
+        "S2": {"id": "S2", "name": "Bilal", "joined": "2026-10-12 09:00:00"},
+        "S1": {"id": "S1", "name": "Ayesha", "joined": "2026-10-12 09:00:00"},
+    }
+    state["assessments"] = {
+        "A1": {"id": "A1", "title": "Quiz 1", "weight": 10.0, "total": 20.0},
+    }
+    state["marks"] = [
+        {"student": "S2", "assessment": "A1", "score": 15.0, "at": "2026-10-12 09:00:00"},
+    ]
+
+    status, body = send(port, "GET", "/report")
+
+    assert status == 200
+    assert json.loads(body) == [
+        {"id": "S2", "name": "Bilal", "pct": "7.5"},
+        {"id": "S1", "name": "Ayesha", "pct": "0"},
+    ]
