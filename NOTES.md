@@ -230,3 +230,31 @@ Line 43 is the definition and tests\test_pct.py:1 is only a docstring; the other
 | `tests/test_properties.py:30` - `test_percentage_never_exceeds_the_weight_of_the_only_assessment` | wraps the call in `patch.object(gradebook, "STATE", state)` | call `pct(state, "S1")` and remove `patch.object` |
 
 The HTTP tests in `tests/test_http.py` reach `pct()` only through the two routes, so they need no change.
+
+## Task 4 - the seam: pct(state, sid)
+
+- Red first: the new test `test_pct_reads_marks_from_the_state_it_is_given` failed with `TypeError: pct() takes 1 positional argument but 2 were given`.
+- `pct` is now `pct(state: dict[str, Any], sid: str) -> str` and reads `state["marks"]` and `state["assessments"]`. The formula was not touched.
+- With only `gradebook.py` changed, 7 tests failed with `TypeError: pct() missing 1 required positional argument: 'sid'` (the 6 old cases in `tests/test_pct.py` and the property test), while the HTTP tests passed. That is every caller that had not been updated yet, and no others.
+
+Callers changed:
+
+| Caller | Before | After |
+|--------|--------|-------|
+| `gradebook.py`, route `GET /students/<id>` | `pct(sid)` | `pct(STATE, sid)` |
+| `gradebook.py`, route `GET /report` | `pct(sid)` | `pct(STATE, sid)` |
+| `tests/test_pct.py`, both existing tests | `loaded` fixture, `gradebook.pct("S1")` | `state` fixture, `gradebook.pct(state, "S1")` |
+| `tests/test_properties.py` | `with patch.object(gradebook, "STATE", state): gradebook.pct("S1")` | `gradebook.pct(state, "S1")`, no patch |
+
+The expected values in `tests/test_pct.py` are unchanged ("0", "7.5", "10.0", "0.0", "31.5").
+
+## Task 5 - isolation and final checks
+
+- `test_two_states_with_the_same_student_id_give_independent_results` builds two separate gradebooks, both with student S1: a mark of 15 gives "7.5" and a mark of 20 gives "10.0". Asking again gives the same answers, and both dictionaries are unchanged afterwards. The test never touches `gradebook.STATE`.
+- Observed response after the change: `GET /report` still answers 200 with `[{"id": "S2", "name": "Bilal", "pct": "7.5"}, {"id": "S1", "name": "Ayesha", "pct": "0"}]`; the characterisation test from Task 2 passes unchanged.
+- Final checks: `pytest -q` 55 passed; `ruff check .` and `mypy gradebook.py` report nothing.
+
+Behaviour I would address separately (not changed today):
+
+- A student with no marks gets the string `"0"`, but a student whose only mark is a score of 0 gets `"0.0"`. The two zeros look different to a client. Changing that is a change to the HTTP response, so it needs its own decision, its own test and its own commit.
+- The `loaded` fixture in `tests/conftest.py` has no user any more now that `pct()` takes its state; it can be removed in a separate clean-up.
