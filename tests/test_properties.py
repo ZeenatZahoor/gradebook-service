@@ -1,7 +1,7 @@
 """A property-based test: hypothesis makes up the marks and hunts for a counterexample."""
 
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -26,5 +26,4 @@ def test_percentage_never_exceeds_the_weight_of_the_only_assessment(scores: list
     for score in scores:
         add_mark(state, Mark("S1", "A1", float(score)), lambda: "2026-10-12 09:00:00", Mock())
 
-    with patch.object(gradebook, "STATE", state):
-        assert float(gradebook.pct(state, "S1")) <= 10
+    assert float(gradebook.pct(state, "S1")) <= 10
