@@ -258,3 +258,17 @@ Behaviour I would address separately (not changed today):
 
 - A student with no marks gets the string `"0"`, but a student whose only mark is a score of 0 gets `"0.0"`. The two zeros look different to a client. Changing that is a change to the HTTP response, so it needs its own decision, its own test and its own commit.
 - The `loaded` fixture in `tests/conftest.py` has no user any more now that `pct()` takes its state; it can be removed in a separate clean-up.
+
+# Lab 07 Notes - code smells in report.py
+
+This lab was done after Lab 08. It only adds `report.py` and `tests/test_report.py`; `gradebook.py` is not touched.
+
+Smells found by reading `build_report` (line numbers are those of the handout version):
+
+| Smell | Where | Refactoring |
+|-------|-------|-------------|
+| Unclear name | `r`, `t`, `g`, `m`, `ag` (lines 7-18 and 23-30): one letter each, so the reader must guess what they hold. `sum_all`, `avg` and `text` are vague too. | Rename Variable: `student`, `score`, `grade`, `mark`, `average_grade`, `total_score`, `average`, `report` |
+| Long function | `build_report` (lines 4-32) does four jobs: adds up a student's marks, turns a score into a letter, formats the lines and works out the class average. | Extract Function: `weighted_score(marks)` and `letter_grade(score)` |
+| Duplicate code | The `if / elif / elif / else` chain on lines 11-18 appears again on lines 23-30, with only the variable names changed. | Extract Function `letter_grade(score)`, then call it twice |
+| Magic number | `85`, `70` and `50` on lines 11, 13, 15 and again on 23, 25, 27: six bare numbers for three grade limits. | Named Constant: `GRADE_A = 85`, `GRADE_B = 70`, `GRADE_C = 50` |
+| Repeated string joining | Lines 19 and 31 build the output with `+` and `str(...)`, which hides the shape of the line. | Replace the joining with f-strings |
