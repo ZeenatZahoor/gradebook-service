@@ -272,3 +272,10 @@ Smells found by reading `build_report` (line numbers are those of the handout ve
 | Duplicate code | The `if / elif / elif / else` chain on lines 11-18 appears again on lines 23-30, with only the variable names changed. | Extract Function `letter_grade(score)`, then call it twice |
 | Magic number | `85`, `70` and `50` on lines 11, 13, 15 and again on 23, 25, 27: six bare numbers for three grade limits. | Named Constant: `GRADE_A = 85`, `GRADE_B = 70`, `GRADE_C = 50` |
 | Repeated string joining | Lines 19 and 31 build the output with `+` and `str(...)`, which hides the shape of the line. | Replace the joining with f-strings |
+
+Result after the refactoring:
+
+- `build_report` went from 29 lines with four jobs to 13 lines that read like the report itself; `weighted_score` and `letter_grade` each do one job.
+- The grade limits are written once, as `GRADE_A = 85`, `GRADE_B = 70` and `GRADE_C = 50`, instead of six bare numbers.
+- `pytest` gave 59 passed after every step. `tests/test_report.py` was never changed: `git log --oneline -- tests/test_report.py` shows one commit.
+- `ruff check .` and `mypy report.py` report nothing.

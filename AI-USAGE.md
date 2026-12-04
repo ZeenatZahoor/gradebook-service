@@ -19,16 +19,21 @@ An AI coding assistant (Claude Code) was used in this lab to help write and fix 
 
 # AI usage - Lab 07
 
-An AI coding assistant (Claude Code) was used in this lab to carry out the refactoring steps and to run the tests and checks. The three sections are filled in at the end of the lab.
+An AI coding assistant (Claude Code) was used in this lab to carry out the refactoring steps and to run the tests and checks.
 
 ## What AI generated
 
-- Nothing yet: only the two handout files have been added.
+- The refactored `report.py`: the renames, `weighted_score`, `letter_grade`, the constants `GRADE_A`, `GRADE_B`, `GRADE_C` and the f-strings.
+- The smells table in `NOTES.md`.
 
 ## What I checked
 
-- Nothing yet.
+- `pytest` after every step: 59 passed each time, and a step was committed only when it was green.
+- The tests were never changed: `git log --oneline -- tests/test_report.py` shows one commit.
+- `ruff check .` and `mypy report.py` are clean.
 
 ## What I rejected and why
 
-- Nothing yet.
+- Writing `weighted_score` as `sum(...)` over the marks: for a student with no marks `sum` gives the integer `0`, the report would print `0` instead of `0.0`, and `test_student_without_marks_scores_zero` would fail. The loop that starts at `0.0` was kept.
+- Rounding inside `weighted_score`: the class average is worked out from the unrounded scores, so rounding early could change it.
+- Replacing the `if / elif` chain in `letter_grade` with a lookup table: the task only asks to move the chain and name the numbers.
