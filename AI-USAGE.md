@@ -16,3 +16,19 @@ An AI coding assistant (Claude Code) was used in this lab to help write and fix 
 
 - An optional `state` parameter that falls back to the global `STATE`: the hidden dependency would stay.
 - Changing `"0"` to `"0.0"` for a student with no marks: that changes the HTTP response, so it is left for separate work.
+
+# AI usage - Lab 07
+
+An AI coding assistant (Claude Code) was used in this lab to carry out the refactoring steps and to run the tests and checks. The three sections are filled in at the end of the lab.
+
+## What AI generated
+
+- Nothing yet: only the two handout files have been added.
+
+## What I checked
+
+- Nothing yet.
+
+## What I rejected and why
+
+- Nothing yet.
