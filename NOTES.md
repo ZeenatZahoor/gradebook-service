@@ -279,3 +279,16 @@ Result after the refactoring:
 - The grade limits are written once, as `GRADE_A = 85`, `GRADE_B = 70` and `GRADE_C = 50`, instead of six bare numbers.
 - `pytest` gave 59 passed after every step. `tests/test_report.py` was never changed: `git log --oneline -- tests/test_report.py` shows one commit.
 - `ruff check .` and `mypy report.py` report nothing.
+
+# Lab 9 Notes - SOLID in export.py
+
+## Task 2 - the jobs of export_report
+
+`export_report` in the handout version does four jobs, so it has four reasons to change:
+
+1. It chooses the format from the name in `fmt` (the `if / elif / else` chain).
+2. It builds the CSV text (header line, one line per row).
+3. It builds the JSON text.
+4. It writes the text to a file on disk.
+
+A new format, a change to the CSV layout, a change to the JSON layout and a change to where the output goes would all mean editing this one function.
