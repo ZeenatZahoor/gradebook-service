@@ -41,3 +41,28 @@ def test_text_export(tmp_path: Path) -> None:
         "S1 Ayesha 84.0\n"
         "S2 Bilal 40.0\n"
     )
+
+
+def test_csv_text_is_handed_to_the_writer() -> None:
+    written: list[tuple[str, str]] = []
+
+    def fake_write(path: str, text: str) -> None:
+        written.append((path, text))
+
+    export_report(ROWS, "csv", "report.csv", fake_write)
+
+    assert written == [
+        ("report.csv", "id,name,percentage\nS1,Ayesha,84.0\nS2,Bilal,40.0\n"),
+    ]
+
+
+def test_unknown_format_writes_nothing() -> None:
+    written: list[tuple[str, str]] = []
+
+    def fake_write(path: str, text: str) -> None:
+        written.append((path, text))
+
+    with pytest.raises(ValueError, match="unknown format"):
+        export_report(ROWS, "xml", "report.xml", fake_write)
+
+    assert written == []
