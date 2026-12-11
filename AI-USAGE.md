@@ -40,16 +40,23 @@ An AI coding assistant (Claude Code) was used in this lab to carry out the refac
 
 # AI usage - Lab 9
 
-An AI coding assistant (Claude Code) was used in this lab to carry out the design steps and to run the tests and checks. The three sections are filled in at the end of the lab.
+An AI coding assistant (Claude Code) was used in this lab to carry out the design steps and to run the tests and checks.
 
 ## What AI generated
 
-- Nothing yet: only the two handout files have been added.
+- The changes to `export.py`: `to_csv`, `to_json`, `FORMATTERS`, `render`, `to_text`, `write_file` and the `write` parameter of `export_report`.
+- The three new tests in `tests/test_export.py` and the Lab 9 section of `NOTES.md`.
 
 ## What I checked
 
-- Nothing yet.
+- `pytest` after every task, and a task was committed only when it was green; the final run is 65 passed.
+- `test_text_export` was seen to fail first, with `ValueError: unknown format: text`.
+- `git diff --stat export.py` for the text format shows 5 insertions and no deletions.
+- The three handout tests were not changed: `tests/test_export.py` has only insertions since it was added.
+- `ruff check .` and `mypy export.py tests` are clean.
 
 ## What I rejected
 
-- Nothing yet.
+- An abstract class `Formatter` with one subclass per format: three classes with one method each and no data, where three functions do the same job.
+- Writing `to_csv` with the `csv` module: its writer ends lines with `\r\n` by default, so the output would change and `test_csv_export` would fail.
+- A writer class in place of the `write` parameter: one function is all `export_report` needs.

@@ -292,3 +292,23 @@ Result after the refactoring:
 4. It writes the text to a file on disk.
 
 A new format, a change to the CSV layout, a change to the JSON layout and a change to where the output goes would all mean editing this one function.
+
+## Task 6 - which principle each task used
+
+| Task | Principle | What changed |
+|------|-----------|--------------|
+| 2 | Single Responsibility | `to_csv` and `to_json` each build one format; `export_report` no longer knows how either text is made. |
+| 3 | Open/Closed | The `if / elif` chain became the dictionary `FORMATTERS` and the function `render`, which looks the formatter up and raises `ValueError` for an unknown name. |
+| 4 | Open/Closed, put to the test | The text format was added with one new function `to_text` and one new line in `FORMATTERS`. `git diff --stat export.py` showed 5 insertions and no deletions: no working code was edited. |
+| 5 | Dependency Inversion | The file writing moved into `write_file`, and `export_report` receives its writer as the parameter `write`. Two tests pass a fake writer that appends to a list, so they need no files. |
+
+Liskov Substitution and Interface Segregation were only discussed. Both show up in a small way: any function that takes the rows and returns a string can stand in for a formatter, and any function that takes a path and a text can stand in for the writer, so the fake writer in the tests behaves like `write_file` from the point of view of `export_report`. `export_report` depends only on those two small shapes and on nothing else.
+
+### Why there is no abstract class Formatter
+
+A formatter here has no data and one job: rows in, text out. A class `Formatter` with one subclass per format would be three classes with one method each, which is the "class with only one method and no data" sign from the handout: a function is enough. Python uses duck typing, so the dictionary already gives what the class hierarchy would give, and a new format is still one function and one line. If a format ever needs settings of its own, for example a CSV delimiter, that is the time to think about a class, not before.
+
+### Final checks
+
+- `pytest`: 65 passed. `ruff check .` and `mypy export.py tests` report nothing.
+- The three tests from the handout were not changed: since the commit that added `tests/test_export.py` the file has 34 insertions and no deletions.
