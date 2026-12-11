@@ -37,3 +37,19 @@ An AI coding assistant (Claude Code) was used in this lab to carry out the refac
 - Writing `weighted_score` as `sum(...)` over the marks: for a student with no marks `sum` gives the integer `0`, the report would print `0` instead of `0.0`, and `test_student_without_marks_scores_zero` would fail. The loop that starts at `0.0` was kept.
 - Rounding inside `weighted_score`: the class average is worked out from the unrounded scores, so rounding early could change it.
 - Replacing the `if / elif` chain in `letter_grade` with a lookup table: the task only asks to move the chain and name the numbers.
+
+# AI usage - Lab 9
+
+An AI coding assistant (Claude Code) was used in this lab to carry out the design steps and to run the tests and checks. The three sections are filled in at the end of the lab.
+
+## What AI generated
+
+- Nothing yet: only the two handout files have been added.
+
+## What I checked
+
+- Nothing yet.
+
+## What I rejected
+
+- Nothing yet.
