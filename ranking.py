@@ -3,6 +3,8 @@ def top_student(marks: dict[str, float]) -> str:
 
     A highest percentage of 0 still counts. With a tie, the first student wins.
     """
+    if not marks:
+        raise ValueError("empty class: there is no top student")
     best = ""
     highest = float("-inf")
     for name, percentage in marks.items():
@@ -14,6 +16,8 @@ def top_student(marks: dict[str, float]) -> str:
 
 def class_average(marks: dict[str, float]) -> float:
     """Return the average percentage of the class."""
+    if not marks:
+        raise ValueError("empty class: there is no average")
     total = 0.0
     for percentage in marks.values():
         total += percentage
