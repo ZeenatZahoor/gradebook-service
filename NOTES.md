@@ -324,3 +324,40 @@ The rule is that 75 percent attendance is enough, but on the branch `history` `c
 - First bad commit: `c28c7d4` (`c28c7d4220808d566956e3eef3fba08313f5f126`), message "Tidy can_sit_exam".
 - What it changed: one line, `return percent >= MINIMUM` became `return percent > MINIMUM`, so exactly 75 was no longer enough.
 - Fix: put `>=` back. `tests/test_attendance.py` now checks that 75 can sit the exam and 74.9 cannot.
+
+## Task 3 - the graph before and after the rebase
+
+Before, `bonus` and `main` had each one commit that the other did not have, so the graph forked after the merge of `docs`:
+
+```
+* 69f3192 Start the Lab 10 notes
+| * 5d824f1 Add add_bonus, capped at 100, with a test
+|/
+*   8c0716f Merge branch 'docs'
+```
+
+After `git rebase main` on `bonus` and `git merge bonus` on `main`, the history is one straight line and the merge was a fast-forward, with no merge commit:
+
+```
+* a184f95 Add add_bonus, capped at 100, with a test
+* 69f3192 Start the Lab 10 notes
+*   8c0716f Merge branch 'docs'
+```
+
+The commit "Add add_bonus" has the same message and the same change, but a new hash (`5d824f1` became `a184f95`): the rebase made it again on top of the newest `main`.
+
+## Task 6 - answers
+
+**(a) How is merge different from rebase?**
+Both bring the work of two branches together. A merge leaves every commit as it is and, when both branches have moved, adds one merge commit with two parents, so the graph shows that the work happened side by side (Task 2, "Merge branch 'docs'"). A rebase takes my commits off and makes them again on top of the other branch, so the history becomes one straight line with no merge commit, but my commits get new hashes (Task 3).
+
+**(b) Why must you not rebase pushed commits?**
+A rebase does not move commits, it makes new copies with new hashes and drops the old ones from my branch. If the old ones were already pushed, other people may have them and may have built on them. Their history and mine then no longer agree: I would have to force the push, and they would get the same changes twice or conflicts when they pull. Commits that only exist on my machine can be rebased safely because nobody else has them. That is why `bonus` was rebased before anything was pushed.
+
+**(c) Why did the given test of ranking.py pass although the code had problems?**
+The test only tried the normal case: a class of two students with marks above 0, and one call of `honour_list`. Every problem was in a case it never tried: a highest mark of 0, an empty class, and a second call. A passing test says that the tested cases work, nothing more. The problems were found by reading the code against the three rules and asking what happens for a zero, an empty input and a repeated call; ruff found only one of them (the shared default list).
+
+### Final checks
+
+- `pytest`: 76 passed. `ruff check .` and `mypy result.py attendance.py ranking.py tests` report nothing.
+- `make_history.py` was deleted and never committed.

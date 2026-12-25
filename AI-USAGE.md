@@ -63,16 +63,26 @@ An AI coding assistant (Claude Code) was used in this lab to carry out the desig
 
 # AI usage - Lab 10
 
-An AI coding assistant (Claude Code) was used in this lab to carry out the Git steps, to write the small code changes and tests, and to run the checks. The three sections are filled in at the end of the lab.
+An AI coding assistant (Claude Code) was used in this lab to carry out the Git steps, to write the small code changes and tests, and to run the checks.
 
 ## What AI generated
 
-- Nothing yet: only the two handout files have been added.
+- The changes to `result.py` (`PASS_MARK`, `passed`, `add_bonus`, the merged docstring) and the tests in `tests/test_result.py`.
+- `tests/test_attendance.py` and the one-character fix in `attendance.py`.
+- `REVIEW.md`, the fixes in `ranking.py` and the new tests in `tests/test_ranking.py`.
+- The Lab 10 section of `NOTES.md`.
+- `ranking.py` itself came from the handout, which says it was written by an AI assistant.
 
 ## What I checked
 
-- Nothing yet.
+- `pytest` before every commit; the final run is 76 passed.
+- The first bad commit was found by `git bisect run`, not by reading `make_history.py`: `c28c7d4` "Tidy can_sit_exam".
+- Every problem in `REVIEW.md` was confirmed by calling the function, and each one has a test that failed before the fix.
+- `ruff check .` and `mypy result.py attendance.py ranking.py tests` are clean.
+- `bonus` was rebased before anything was pushed.
 
 ## What I rejected
 
-- Nothing yet.
+- Rewriting `top_student` with `max()`: it is shorter, but it would have fixed the zero case and the empty case in one step, so the empty-class test could not have been seen to fail first.
+- Letting `class_average` return `0.0` for an empty class: rule 2 asks for `ValueError`.
+- Committing `make_history.py`: the handout says not to.
