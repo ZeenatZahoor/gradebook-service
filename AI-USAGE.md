@@ -60,3 +60,19 @@ An AI coding assistant (Claude Code) was used in this lab to carry out the desig
 - An abstract class `Formatter` with one subclass per format: three classes with one method each and no data, where three functions do the same job.
 - Writing `to_csv` with the `csv` module: its writer ends lines with `\r\n` by default, so the output would change and `test_csv_export` would fail.
 - A writer class in place of the `write` parameter: one function is all `export_report` needs.
+
+# AI usage - Lab 10
+
+An AI coding assistant (Claude Code) was used in this lab to carry out the Git steps, to write the small code changes and tests, and to run the checks. The three sections are filled in at the end of the lab.
+
+## What AI generated
+
+- Nothing yet: only the two handout files have been added.
+
+## What I checked
+
+- Nothing yet.
+
+## What I rejected
+
+- Nothing yet.
