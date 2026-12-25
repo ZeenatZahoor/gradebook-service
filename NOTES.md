@@ -312,3 +312,5 @@ A formatter here has no data and one job: rows in, text out. A class `Formatter`
 
 - `pytest`: 65 passed. `ruff check .` and `mypy export.py tests` report nothing.
 - The three tests from the handout were not changed: since the commit that added `tests/test_export.py` the file has 34 insertions and no deletions.
+
+# Lab 10 notes
