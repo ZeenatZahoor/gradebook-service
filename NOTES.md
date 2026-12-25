@@ -314,3 +314,13 @@ A formatter here has no data and one job: rows in, text out. A class `Formatter`
 - The three tests from the handout were not changed: since the commit that added `tests/test_export.py` the file has 34 insertions and no deletions.
 
 # Lab 10 notes
+
+## Task 4 - the commit that broke can_sit_exam
+
+The rule is that 75 percent attendance is enough, but on the branch `history` `can_sit_exam(75)` returned `False`.
+
+`git bisect` was given the newest commit as bad and `HEAD~6` (Add can_sit_exam) as good, and `git bisect run` tested three commits by itself.
+
+- First bad commit: `c28c7d4` (`c28c7d4220808d566956e3eef3fba08313f5f126`), message "Tidy can_sit_exam".
+- What it changed: one line, `return percent >= MINIMUM` became `return percent > MINIMUM`, so exactly 75 was no longer enough.
+- Fix: put `>=` back. `tests/test_attendance.py` now checks that 75 can sit the exam and 74.9 cannot.
