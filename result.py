@@ -10,3 +10,8 @@ def letter(percentage: float) -> str:
     if percentage >= PASS_MARK:
         return "C"
     return "F"
+
+
+def passed(percentage: float) -> bool:
+    """True from the pass mark upward."""
+    return percentage >= PASS_MARK
