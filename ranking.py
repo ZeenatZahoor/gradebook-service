@@ -24,7 +24,13 @@ def class_average(marks: dict[str, float]) -> float:
     return total / len(marks)
 
 
-def honour_list(name: str, names: list[str] = []) -> list[str]:
-    """Add a name to the list and return it."""
+def honour_list(name: str, names: list[str] | None = None) -> list[str]:
+    """Add a name to the list and return it.
+
+    Without a list, a new one is started on every call. A list that is
+    passed in is changed in place.
+    """
+    if names is None:
+        names = []
     names.append(name)
     return names

@@ -19,3 +19,14 @@ def test_empty_class_is_rejected() -> None:
         top_student({})
     with pytest.raises(ValueError, match="empty class"):
         class_average({})
+
+
+def test_honour_list_starts_a_new_list_every_time() -> None:
+    assert honour_list("Bilal") == ["Bilal"]
+    assert honour_list("Sana") == ["Sana"]
+
+
+def test_honour_list_adds_to_a_given_list() -> None:
+    names = ["Ayesha"]
+    assert honour_list("Bilal", names) == ["Ayesha", "Bilal"]
+    assert names == ["Ayesha", "Bilal"]
