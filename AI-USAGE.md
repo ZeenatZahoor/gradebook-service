@@ -111,3 +111,19 @@ An AI coding assistant (Claude Code) was used in this lab to run the commands, t
 - Only the four dev tools of the handout: `tests/test_properties.py` needs `hypothesis`, so a rebuilt environment without it would fail. `hypothesis` and `coverage` were added to `dev`.
 - Silencing ruff's new `UP017` message with a `noqa` comment: the code was changed instead.
 - Committing `dist` or `.venv`: both can be made again from what is in Git.
+
+# AI usage - Lab 12
+
+An AI coding assistant (Claude Code) was used in this lab to write the workflow file, to run the Git commands, to read the results of the runs and to write the notes. The three sections are filled in at the end of the lab.
+
+## What AI generated
+
+- Nothing yet.
+
+## What I checked
+
+- Nothing yet.
+
+## What I rejected
+
+- Nothing yet.
