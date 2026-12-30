@@ -453,3 +453,37 @@ My own folder has things that are not in Git: the old `.venv`, the `dist` folder
 - The earlier steps all passed: checkout, setup-python, `python -m pip install -r requirements.txt`, `python -m pip install -e . --no-deps` and `python -m pytest` (76 passed). An unused import does not change what the code does, so the tests cannot see it.
 - The job is red anyway because every step is a gate: the steps run in order and the job stops at the first one that fails. `ruff check .` ended with exit code 1, so the job failed and the `mypy` step after it was skipped.
 - Fix: the line `import os` was removed. Run #4 "Remove the unused import again" on `bad` is green (23 seconds).
+
+## Task 4 - matrix
+
+- The job has a `strategy` block with `python-version: ["3.11", "3.12", "3.13"]`, and `setup-python` uses `${{ matrix.python-version }}`. Run #5 "Run the checks on Python 3.11, 3.12 and 3.13 with a matrix" shows three jobs, `checks (3.11)`, `checks (3.12)` and `checks (3.13)`, all green (42 seconds in total; the jobs run at the same time).
+
+## Task 5 - cache and badge
+
+- `cache: pip` was added under `with:` of `setup-python`, and the CI badge was added to `README.md`.
+- Time of the step `python -m pip install -r requirements.txt`:
+
+  | Run | 3.11 | 3.12 | 3.13 |
+  | --- | --- | --- | --- |
+  | First run, #6 (log: "pip cache is not found") | 5 s | 7 s | 8 s |
+  | Second run, #7 "Run CI again" (log: "Cache restored successfully") | 6 s | 4 s | 6 s |
+
+- In the first run pip downloaded all 36 files. In the second run the log shows no download at all: every package came from the restored cache (about 34 MB). The step is only a little faster, because these packages are small and the runner downloads quickly; the cache saves the download, not the installing. With bigger dependencies the difference would be larger.
+
+## Task 6 - protect main
+
+- Pull request #1 "Add continuous integration with GitHub Actions" was opened from `ci` to `main`. The rule for `main`: a pull request is required, the checks `checks (3.11)`, `checks (3.12)` and `checks (3.13)` must pass, and the rule also applies to administrators.
+- A mistake, and what it taught me: to test the rule I ran `git push origin ci:main`, and I expected it to be refused. It was accepted. These exact commits were already in pull request #1 and all the required checks on them were green, so GitHub took the push and marked #1 as merged. The rule does not block commits that have already passed the gate in an open pull request. So #1 was merged a little earlier than planned, and these last notes go to `main` through a second pull request (#3).
+- Branch `red` with the unused import, pull request #2 "Add the unused import again": the checks are red and the pull request is blocked. GitHub answered a merge attempt with "3 of 3 required status checks have not succeeded: 1 failing." and `git push origin red:main` was refused with "GH006: Protected branch update failed". #2 was closed without merging.
+
+### (a) What is a quality gate?
+
+A check that must pass before code may go further: here the tests, `ruff check .` and `mypy`. Each one is a step of the CI job, and a step that fails makes the job red, which means "do not merge". The gate is automatic and the same for everyone, so it does not depend on somebody remembering to run the tools.
+
+### (b) What can a matrix find that one Python version cannot?
+
+Problems that exist only on another version. One version shows only that the code works there. With 3.11, 3.12 and 3.13 the matrix would find a feature that is too new for 3.11 (in Lab 11 `datetime.UTC` came with `requires-python = ">=3.11"`; on 3.10 it would fail), something that was removed or changed in a newer version, and a pinned package that has no release for one of the versions, so that the install step itself fails there.
+
+### (c) Why protect main?
+
+`main` is the branch that everybody builds on and that is handed in, so it must always work. Without the rule one direct push of untested code breaks it for all. With the rule every change comes through a pull request and the Merge button stays disabled until the checks are green, also for the owner. The red pull request #2 showed it: its unused import never reached `main`.

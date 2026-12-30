@@ -114,16 +114,22 @@ An AI coding assistant (Claude Code) was used in this lab to run the commands, t
 
 # AI usage - Lab 12
 
-An AI coding assistant (Claude Code) was used in this lab to write the workflow file, to run the Git commands, to read the results of the runs and to write the notes. The three sections are filled in at the end of the lab.
+An AI coding assistant (Claude Code) was used in this lab.
 
 ## What AI generated
 
-- Nothing yet.
+- The workflow file `.github/workflows/ci.yml` and its changes (quality gates, matrix, pip cache), following the handout.
+- The Git commands, the pull requests and the branch protection rule (set through the GitHub API with the same settings as in Section 4 of the handout).
+- The Lab 12 notes in `NOTES.md`.
 
 ## What I checked
 
-- Nothing yet.
+- `pytest`, `ruff check .` and `mypy` passed locally before every push.
+- Every run was read on the Actions page: its result, its jobs and the time of its steps. The numbers in the notes are taken from the runs.
+- The log of the red run was read to find the failing step and its error line, and the logs of the two cache runs to see "pip cache is not found" and "Cache restored successfully".
+- The rule on `main` was tested: the red pull request could not be merged and a direct push of it was refused.
 
 ## What I rejected
 
-- Nothing yet.
+- Newer versions of the two actions: the workflow keeps `actions/checkout@v4` and `actions/setup-python@v5` as in the handout.
+- One step went wrong and is written down in the notes instead of hidden: the test push `git push origin ci:main` was accepted and merged pull request #1 early.
