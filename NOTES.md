@@ -361,3 +361,12 @@ The test only tried the normal case: a class of two students with marks above 0,
 
 - `pytest`: 76 passed. `ruff check .` and `mypy result.py attendance.py ranking.py tests` report nothing.
 - `make_history.py` was deleted and never committed.
+
+# Lab 11 notes
+
+## Task 1 - what is installed today
+
+- Python version (`python --version`): Python 3.14.0
+- pytest version (`python -m pip list`): pytest 9.1.1
+
+Why could a classmate who installs pytest next month get a different version? `python -m pip install pytest` names no version, so pip takes the newest release on the day it runs. My 9.1.1 was the newest when this environment was made; a fresh install today already gives pytest 9.2.0, and next month it may be newer again. The same command gives a different environment on a different day.
