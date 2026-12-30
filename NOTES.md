@@ -385,3 +385,33 @@ Packages in the file that I did not ask for, for example:
 - `pyproject_hooks`: build needs it.
 
 They are pinned too, so a new release of one of them cannot change my environment without a visible change in this file.
+
+## Task 4 - rebuild and drift
+
+`.venv` was deleted and made again, and `python -m pip install -r requirements.txt` installed the same 18 packages. After `python lock.py`, `git diff requirements.txt` printed nothing: the rebuilt environment is the same as the one that was locked.
+
+Then drift was caused on purpose with `python -m pip install pytest==8.0.0`. After `python lock.py`, `git diff requirements.txt` showed exactly which package had changed:
+
+```
+-pytest==9.1.1
++pytest==8.0.0
+```
+
+Undo: `git checkout requirements.txt`, `python -m pip install -r requirements.txt`, `python lock.py`. `git diff requirements.txt` printed nothing again.
+
+## Task 5 - what is inside the wheel
+
+`python -m build` made two files in `dist`: `gradebook_service-0.1.0.tar.gz` (the source) and `gradebook_service-0.1.0-py3-none-any.whl` (the wheel).
+
+Inside the wheel:
+
+- the nine modules listed in `py-modules`: `attendance.py`, `errors.py`, `export.py`, `gradebook.py`, `models.py`, `ranking.py`, `report.py`, `result.py`, `rules.py`;
+- the folder `gradebook_service-0.1.0.dist-info` with `METADATA`, `WHEEL`, `top_level.txt` and `RECORD`.
+
+Not inside the wheel: the `tests` folder, `lock.py`, `requirements.txt`, `pyproject.toml`, `pytest.ini`, `README.md`, `NOTES.md`, `AI-USAGE.md`, `REVIEW.md`, the `requests` and `tools` folders, and everything that Git ignores (`.venv`, `dist`). A wheel holds only what is needed to use the project, not what is needed to develop it.
+
+Proof that the wheel is complete: it was installed in a new environment `..\wheel-test`, outside the project folder, and `import result; print(result.letter(70))` printed `B` there. `result.__file__` pointed into `wheel-test\Lib\site-packages`, so the installed copy was used, not the file in my project.
+
+## A problem on the way
+
+After `requires-python = ">=3.11"` was added to `pyproject.toml`, `ruff check .` reported one error that it had never reported before: `UP017 Use datetime.UTC alias` in `gradebook.py`. ruff reads the Python version from `pyproject.toml`, and `datetime.UTC` exists from Python 3.11. The line was changed to `datetime.UTC` in its own commit; the tests stayed green.
