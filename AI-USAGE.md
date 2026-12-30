@@ -86,3 +86,19 @@ An AI coding assistant (Claude Code) was used in this lab to carry out the Git s
 - Rewriting `top_student` with `max()`: it is shorter, but it would have fixed the zero case and the empty case in one step, so the empty-class test could not have been seen to fail first.
 - Letting `class_average` return `0.0` for an empty class: rule 2 asks for `ValueError`.
 - Committing `make_history.py`: the handout says not to.
+
+# AI usage - Lab 11
+
+An AI coding assistant (Claude Code) was used in this lab to run the commands, to write the project files and the notes, and to run the checks. The three sections are filled in at the end of the lab.
+
+## What AI generated
+
+- Nothing yet.
+
+## What I checked
+
+- Nothing yet.
+
+## What I rejected
+
+- Nothing yet.

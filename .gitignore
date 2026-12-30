@@ -8,3 +8,6 @@ gradebook.json
 .hypothesis/
 .coverage
 htmlcov/
+dist/
+build/
+*.egg-info/
