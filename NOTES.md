@@ -426,3 +426,10 @@ A range (`pytest>=8`) goes in `pyproject.toml`: it says what the project accepts
 
 **(c) Why test the setup steps on a fresh copy?**
 My own folder has things that are not in Git: the old `.venv`, the `dist` folder, packages installed by hand. Steps that work there can still fail for a new person. A fresh clone has only what was committed, so it is the same test a classmate or a server would run. If `pytest` passes there by following only the README, the build is reproducible.
+
+# Lab 12 notes
+
+## Task 1 - the first run
+
+- Workflow: `CI`. Name of the run: "Add the first CI workflow: run the tests on every push" (run #1, branch `ci`). GitHub names a run after the message of the commit that started it.
+- Result: green. It took 28 seconds in total; the job `checks` itself ran for 19 seconds, of which 8 seconds were `python -m pip install -r requirements.txt` and 4 seconds `python -m pytest`.
