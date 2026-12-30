@@ -68,7 +68,7 @@ def pct(state: dict[str, Any], sid: str) -> str:
 
 def now() -> str:
     """Return the current UTC time as a string."""
-    return str(datetime.datetime.now(datetime.timezone.utc))
+    return str(datetime.datetime.now(datetime.UTC))
 
 
 def add_assessment(
