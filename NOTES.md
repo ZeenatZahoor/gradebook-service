@@ -433,3 +433,23 @@ My own folder has things that are not in Git: the old `.venv`, the `dist` folder
 
 - Workflow: `CI`. Name of the run: "Add the first CI workflow: run the tests on every push" (run #1, branch `ci`). GitHub names a run after the message of the commit that started it.
 - Result: green. It took 28 seconds in total; the job `checks` itself ran for 19 seconds, of which 8 seconds were `python -m pip install -r requirements.txt` and 4 seconds `python -m pytest`.
+
+## Task 2 - quality gates
+
+- Two steps were added after the tests: `ruff check .` and `mypy` on the handout's modules plus my own (`gradebook.py`, `report.py`, `models.py`, `rules.py`, `errors.py`) and `tests`. Both passed on my laptop first. Run #2 "Add the quality gates ruff and mypy to the workflow" is green (22 seconds).
+
+## Task 3 - a red build
+
+- Branch `bad`, run #3 "Add an unused import to result.py": red.
+- The step that failed is `ruff check .`. The error lines:
+
+  ```
+  F401 [*] `os` imported but unused
+   --> result.py:1:8
+  Found 1 error.
+  Error: Process completed with exit code 1.
+  ```
+
+- The earlier steps all passed: checkout, setup-python, `python -m pip install -r requirements.txt`, `python -m pip install -e . --no-deps` and `python -m pytest` (76 passed). An unused import does not change what the code does, so the tests cannot see it.
+- The job is red anyway because every step is a gate: the steps run in order and the job stops at the first one that fails. `ruff check .` ended with exit code 1, so the job failed and the `mypy` step after it was skipped.
+- Fix: the line `import os` was removed. Run #4 "Remove the unused import again" on `bad` is green (23 seconds).
