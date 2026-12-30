@@ -370,3 +370,18 @@ The test only tried the normal case: a class of two students with marks above 0,
 - pytest version (`python -m pip list`): pytest 9.1.1
 
 Why could a classmate who installs pytest next month get a different version? `python -m pip install pytest` names no version, so pip takes the newest release on the day it runs. My 9.1.1 was the newest when this environment was made; a fresh install today already gives pytest 9.2.0, and next month it may be newer again. The same command gives a different environment on a different day.
+
+## Task 3 - what the lockfile holds
+
+`python lock.py` wrote 18 pinned packages to `requirements.txt`.
+
+Packages I asked for in `dev` (pyproject.toml): `pytest`, `ruff`, `mypy` and `build`. I added two more that my own tests need, `hypothesis` (tests/test_properties.py) and `coverage` (Lab 5).
+
+Packages in the file that I did not ask for, for example:
+
+- `pluggy` and `iniconfig`: pytest needs them.
+- `mypy_extensions` and `typing_extensions`: mypy needs them.
+- `sortedcontainers`: hypothesis needs it.
+- `pyproject_hooks`: build needs it.
+
+They are pinned too, so a new release of one of them cannot change my environment without a visible change in this file.
