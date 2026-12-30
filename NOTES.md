@@ -415,3 +415,14 @@ Proof that the wheel is complete: it was installed in a new environment `..\whee
 ## A problem on the way
 
 After `requires-python = ">=3.11"` was added to `pyproject.toml`, `ruff check .` reported one error that it had never reported before: `UP017 Use datetime.UTC alias` in `gradebook.py`. ruff reads the Python version from `pyproject.toml`, and `datetime.UTC` exists from Python 3.11. The line was changed to `datetime.UTC` in its own commit; the tests stayed green.
+
+## Task 6 - answers
+
+**(a) Range or pin, when do you use each?**
+A range (`pytest>=8`) goes in `pyproject.toml`: it says what the project accepts, and leaves room for newer versions. A pin (`pytest==9.1.1`) goes in `requirements.txt`: it says what was really installed, for every package, so that everybody gets the same environment. I ask with ranges and I rebuild with pins.
+
+**(b) Why is requirements.txt committed but .venv is not?**
+`requirements.txt` is a small text file that describes the environment; it can be reviewed, and `git diff` shows exactly which package changed. `.venv` is the environment itself: thousands of files that only fit one computer and one Python. It can be built again from `requirements.txt` at any time, as Task 4 showed, so there is nothing to gain by storing it.
+
+**(c) Why test the setup steps on a fresh copy?**
+My own folder has things that are not in Git: the old `.venv`, the `dist` folder, packages installed by hand. Steps that work there can still fail for a new person. A fresh clone has only what was committed, so it is the same test a classmate or a server would run. If `pytest` passes there by following only the README, the build is reproducible.

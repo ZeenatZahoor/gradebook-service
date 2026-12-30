@@ -89,16 +89,25 @@ An AI coding assistant (Claude Code) was used in this lab to carry out the Git s
 
 # AI usage - Lab 11
 
-An AI coding assistant (Claude Code) was used in this lab to run the commands, to write the project files and the notes, and to run the checks. The three sections are filled in at the end of the lab.
+An AI coding assistant (Claude Code) was used in this lab to run the commands, to write the project files and the notes, and to run the checks.
 
 ## What AI generated
 
-- Nothing yet.
+- `pyproject.toml` (the handout text with the list of modules and the dev tools adjusted), `.gitattributes`, the new lines in `.gitignore` and the Setup section of `README.md`.
+- The Lab 11 section of `NOTES.md`.
+- The one-line change in `gradebook.py` to `datetime.UTC`.
+- `lock.py` is the handout file, unchanged.
 
 ## What I checked
 
-- Nothing yet.
+- After `.venv` was deleted and rebuilt from `requirements.txt`, `python lock.py` and `git diff requirements.txt` printed nothing.
+- The drift to `pytest==8.0.0` showed as one changed line in `git diff`, and was undone.
+- The wheel was installed in a clean environment outside the project and `result.letter(70)` printed `B` from the installed copy.
+- The five README commands were followed on a fresh clone and `pytest` passed there.
+- `pytest` before every commit; `ruff check .` and `mypy lock.py result.py attendance.py ranking.py export.py tests` are clean.
 
 ## What I rejected
 
-- Nothing yet.
+- Only the four dev tools of the handout: `tests/test_properties.py` needs `hypothesis`, so a rebuilt environment without it would fail. `hypothesis` and `coverage` were added to `dev`.
+- Silencing ruff's new `UP017` message with a `noqa` comment: the code was changed instead.
+- Committing `dist` or `.venv`: both can be made again from what is in Git.
